@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,6 +10,7 @@ import { SAMPLE_CONVERSATIONS } from '@/data/seed';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function ChatsScreen() {
+  const router = useRouter();
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
   const dividerColor = colorScheme === 'dark' ? '#242729' : '#ECEEEF';
@@ -26,7 +28,14 @@ export default function ChatsScreen() {
       <FlatList
         data={SAMPLE_CONVERSATIONS}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ConversationRow conversation={item} />}
+        renderItem={({ item }) => (
+          <ConversationRow
+            conversation={item}
+            onPress={() =>
+              router.push({ pathname: '/chat/[id]', params: { id: item.id } })
+            }
+          />
+        )}
         ItemSeparatorComponent={() => (
           <View style={[styles.separator, { backgroundColor: dividerColor }]} />
         )}
