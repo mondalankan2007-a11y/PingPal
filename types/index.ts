@@ -4,15 +4,15 @@
  * Keep domain types here so every screen and component imports from one place.
  */
 
-// ─── Contacts / Users ────────────────────────────────────────────────────────
+// ─── Participants ─────────────────────────────────────────────────────────────
 
-export interface Contact {
+export interface Participant {
   id: string;
   name: string;
   avatarUrl?: string;
+  isOnline?: boolean;
   /** ISO-8601 timestamp of last seen */
   lastSeen?: string;
-  isOnline?: boolean;
 }
 
 // ─── Messages ─────────────────────────────────────────────────────────────────
@@ -21,19 +21,19 @@ export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read';
 
 export interface Message {
   id: string;
-  conversationId: string;
-  senderId: string;
   text: string;
+  /** Participant ID (or 'me' for the current user) */
+  senderId: string;
   /** ISO-8601 timestamp */
-  createdAt: string;
-  status: MessageStatus;
+  timestamp: string;
+  status?: MessageStatus;
 }
 
 // ─── Conversations ────────────────────────────────────────────────────────────
 
 export interface Conversation {
   id: string;
-  participantIds: string[];
-  lastMessage?: Pick<Message, 'text' | 'createdAt'>;
+  contact: Participant;
+  messages: Message[];
   unreadCount: number;
 }
