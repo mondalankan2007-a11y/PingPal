@@ -1,49 +1,62 @@
-import { StyleSheet, View } from 'react-native';
+import React from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import { ConversationRow } from '@/components/ConversationRow';
+import { Colors } from '@/constants/Colors';
+import { FontSize, Spacing } from '@/constants/Theme';
+import { SAMPLE_CONVERSATIONS } from '@/data/seed';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function ChatsScreen() {
+  const colorScheme = useColorScheme() ?? 'light';
+  const palette = Colors[colorScheme];
+  const dividerColor = colorScheme === 'dark' ? '#242729' : '#ECEEEF';
+
   return (
-    <ThemedView style={styles.container}>
-      <View style={styles.header}>
-        <ThemedText type="title">PingPal — Simple Chat</ThemedText>
-        <ThemedText type="subtitle" style={styles.subtitle}>
-          Your conversations will appear here.
-        </ThemedText>
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: palette.background }]}
+      edges={['top', 'left', 'right']}>
+      <View style={[styles.header, { borderBottomColor: dividerColor }]}>
+        <Text style={[styles.title, { color: palette.text }]}>
+          PingPal — Simple Chat
+        </Text>
       </View>
 
-      <View style={styles.placeholder}>
-        <ThemedText type="defaultSemiBold">🏓 Ready to chat!</ThemedText>
-        <ThemedText style={styles.hint}>
-          Chat screens coming in the next commit.
-        </ThemedText>
-      </View>
-    </ThemedView>
+      <FlatList
+        data={SAMPLE_CONVERSATIONS}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <ConversationRow conversation={item} />}
+        ItemSeparatorComponent={() => (
+          <View style={[styles.separator, { backgroundColor: dividerColor }]} />
+        )}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    paddingTop: 60,
-    paddingHorizontal: 20,
   },
   header: {
-    marginBottom: 32,
+    paddingHorizontal: Spacing.md,
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  subtitle: {
-    marginTop: 8,
-    opacity: 0.6,
+  title: {
+    fontSize: FontSize.xl,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
-  placeholder: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
+  listContent: {
+    paddingBottom: Spacing.xl,
   },
-  hint: {
-    opacity: 0.5,
-    textAlign: 'center',
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 84,
   },
 });
