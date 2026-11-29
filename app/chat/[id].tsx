@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -15,7 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, FontSize, Spacing } from '@/constants/Theme';
-import { CURRENT_USER_ID, SAMPLE_CONVERSATIONS } from '@/data/seed';
+import { useConversations } from '@/context/ConversationsContext';
+import { CURRENT_USER_ID } from '@/data/seed';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Message } from '@/types';
 
@@ -32,11 +33,27 @@ export default function ConversationDetailScreen() {
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
 
-  const conversation = SAMPLE_CONVERSATIONS.find((c) => c.id === id);
+  const { getConversation, sendMessage } = useConversations();
+  const conversation = id ? getConversation(id) : undefined;
+
+  const [draft, setDraft] = useState('');
+  const flatListRef = useRef<FlatList<Message>>(null);
 
   const dividerColor = colorScheme === 'dark' ? '#242729' : '#ECEEEF';
   const incomingBubbleBg = colorScheme === 'dark' ? '#242729' : '#F1F3F5';
   const inputBg = colorScheme === 'dark' ? '#1F2325' : '#F4F6F7';
+  const canSend = draft.trim().length > 0;
+
+  const handleSend = () => {
+    if (!conversation || !canSend) return;
+    const sent = sendMessage(conversation.id, draft);
+    if (sent) {
+      setDraft('');
+      requestAnimationFrame(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      });
+    }
+  };
 
   if (!conversation) {
     return (
@@ -130,11 +147,15 @@ export default function ConversationDetailScreen() {
         </View>
 
         <FlatList
+          ref={flatListRef}
           data={conversation.messages}
           keyExtractor={(item) => item.id}
           renderItem={renderMessage}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
+          onContentSizeChange={() =>
+            flatListRef.current?.scrollToEnd({ animated: false })
+          }
         />
 
         <View style={[styles.composer, { borderTopColor: dividerColor }]}>
@@ -143,14 +164,28 @@ export default function ConversationDetailScreen() {
               styles.input,
               { backgroundColor: inputBg, color: palette.text },
             ]}
+            value={draft}
+            onChangeText={setDraft}
             placeholder="Message..."
             placeholderTextColor={palette.icon}
             multiline
+            returnKeyType="send"
+            blurOnSubmit={false}
+            onSubmitEditing={handleSend}
           />
           <Pressable
-            style={[styles.sendButton, { backgroundColor: palette.tint }]}
+            onPress={handleSend}
+            disabled={!canSend}
+            style={[
+              styles.sendButton,
+              {
+                backgroundColor: canSend ? palette.tint : dividerColor,
+                opacity: canSend ? 1 : 0.6,
+              },
+            ]}
             accessibilityRole="button"
-            accessibilityLabel="Send message">
+            accessibilityLabel="Send message"
+            accessibilityState={{ disabled: !canSend }}>
             <IconSymbol name="paperplane.fill" size={20} color="#FFFFFF" />
           </Pressable>
         </View>

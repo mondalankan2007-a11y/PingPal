@@ -6,11 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ConversationRow } from '@/components/ConversationRow';
 import { Colors } from '@/constants/Colors';
 import { FontSize, Spacing } from '@/constants/Theme';
-import { SAMPLE_CONVERSATIONS } from '@/data/seed';
+import { useConversations } from '@/context/ConversationsContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function ChatsScreen() {
   const router = useRouter();
+  const { conversations } = useConversations();
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
   const dividerColor = colorScheme === 'dark' ? '#242729' : '#ECEEEF';
@@ -26,7 +27,7 @@ export default function ChatsScreen() {
       </View>
 
       <FlatList
-        data={SAMPLE_CONVERSATIONS}
+        data={conversations}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <ConversationRow
