@@ -1,20 +1,46 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ConversationRow } from '@/components/ConversationRow';
 import { Colors } from '@/constants/Colors';
-import { FontSize, Spacing } from '@/constants/Theme';
+import { BorderRadius, FontSize, Spacing } from '@/constants/Theme';
 import { useConversations } from '@/context/ConversationsContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function ChatsScreen() {
   const router = useRouter();
   const { conversations } = useConversations();
+  const [searchQuery, setSearchQuery] = useState('');
+
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
   const dividerColor = colorScheme === 'dark' ? '#242729' : '#ECEEEF';
+  const inputBg = colorScheme === 'dark' ? '#1F2325' : '#F4F6F7';
+
+  const filteredConversations = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) {
+      return conversations;
+    }
+
+    return conversations.filter((conv) => {
+      if (conv.contact.name.toLowerCase().includes(query)) {
+        return true;
+      }
+      return conv.messages.some((msg) =>
+        msg.text.toLowerCase().includes(query),
+      );
+    });
+  }, [conversations, searchQuery]);
 
   return (
     <SafeAreaView
@@ -24,10 +50,34 @@ export default function ChatsScreen() {
         <Text style={[styles.title, { color: palette.text }]}>
           PingPal — Simple Chat
         </Text>
+
+        <View style={[styles.searchContainer, { backgroundColor: inputBg }]}>
+          <TextInput
+            style={[styles.searchInput, { color: palette.text }]}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search chats or messages..."
+            placeholderTextColor={palette.icon}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            accessibilityLabel="Search conversations"
+          />
+          {searchQuery.length > 0 ? (
+            <Pressable
+              onPress={() => setSearchQuery('')}
+              style={styles.clearButton}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={[styles.clearText, { color: palette.icon }]}>✕</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       <FlatList
-        data={conversations}
+        data={filteredConversations}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <ConversationRow
@@ -40,7 +90,19 @@ export default function ChatsScreen() {
         ItemSeparatorComponent={() => (
           <View style={[styles.separator, { backgroundColor: dividerColor }]} />
         )}
-        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Text style={[styles.emptyText, { color: palette.icon }]}>
+              No matching chats were found.
+            </Text>
+          </View>
+        }
+        contentContainerStyle={
+          filteredConversations.length === 0
+            ? styles.emptyListContent
+            : styles.listContent
+        }
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       />
     </SafeAreaView>
@@ -55,6 +117,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.md,
+    gap: Spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   title: {
@@ -62,8 +125,41 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: -0.3,
   },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.md,
+    minHeight: 40,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    paddingVertical: 8,
+  },
+  clearButton: {
+    paddingLeft: Spacing.sm,
+    paddingVertical: 4,
+  },
+  clearText: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
   listContent: {
     paddingBottom: Spacing.xl,
+  },
+  emptyListContent: {
+    flexGrow: 1,
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.lg,
+  },
+  emptyText: {
+    fontSize: FontSize.md,
+    textAlign: 'center',
   },
   separator: {
     height: StyleSheet.hairlineWidth,
