@@ -1,10 +1,19 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { CURRENT_USER_ID, SAMPLE_CONVERSATIONS } from '@/data/seed';
+import { loadConversations, saveConversations } from '@/data/storage';
 import { Conversation, Message, Participant } from '@/types';
 
 interface ConversationsContextValue {
   conversations: Conversation[];
+  isHydrated: boolean;
   getConversation: (id: string) => Conversation | undefined;
   sendMessage: (conversationId: string, text: string) => boolean;
   startConversationWithContact: (contact: Participant) => string;
@@ -14,6 +23,25 @@ const ConversationsContext = createContext<ConversationsContextValue | null>(nul
 
 export function ConversationsProvider({ children }: { children: React.ReactNode }) {
   const [conversations, setConversations] = useState<Conversation[]>(SAMPLE_CONVERSATIONS);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const hasMutatedBeforeHydration = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+
+    loadConversations().then((saved) => {
+      if (!active) return;
+
+      if (saved && !hasMutatedBeforeHydration.current) {
+        setConversations(saved);
+      }
+      setIsHydrated(true);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const getConversation = useCallback(
     (id: string) => conversations.find((c) => c.id === id),
@@ -26,6 +54,8 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
       return false;
     }
 
+    hasMutatedBeforeHydration.current = true;
+
     const newMessage: Message = {
       id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       text: trimmed,
@@ -34,13 +64,15 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
       status: 'sent',
     };
 
-    setConversations((prev) =>
-      prev.map((conv) =>
+    setConversations((prev) => {
+      const next = prev.map((conv) =>
         conv.id === conversationId
           ? { ...conv, messages: [...conv.messages, newMessage] }
           : conv,
-      ),
-    );
+      );
+      void saveConversations(next);
+      return next;
+    });
 
     return true;
   }, []);
@@ -52,6 +84,8 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
         return existing.id;
       }
 
+      hasMutatedBeforeHydration.current = true;
+
       const newConversation: Conversation = {
         id: `conv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         contact,
@@ -59,7 +93,11 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
         unreadCount: 0,
       };
 
-      setConversations((prev) => [newConversation, ...prev]);
+      setConversations((prev) => {
+        const next = [newConversation, ...prev];
+        void saveConversations(next);
+        return next;
+      });
       return newConversation.id;
     },
     [conversations],
@@ -69,6 +107,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
     <ConversationsContext.Provider
       value={{
         conversations,
+        isHydrated,
         getConversation,
         sendMessage,
         startConversationWithContact,
