@@ -13,6 +13,7 @@ const MAPPING = {
   'message.fill': 'chat',
   'person.fill': 'person',
   'gear': 'settings',
+  'magnifyingglass': 'search',
 } as const satisfies Record<string, React.ComponentProps<typeof MaterialIcons>['name']>;
 
 export type IconSymbolName = keyof typeof MAPPING;

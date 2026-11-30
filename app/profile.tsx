@@ -16,13 +16,7 @@ import { Colors } from '@/constants/Colors';
 import { BorderRadius, FontSize, Spacing } from '@/constants/Theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 0 || !parts[0]) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
+import { getInitials } from '@/utils/getInitials';
 
 export default function ProfileScreen() {
   const router = useRouter();

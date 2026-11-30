@@ -151,7 +151,18 @@ export default function ConversationDetailScreen() {
           data={conversation.messages}
           keyExtractor={(item) => item.id}
           renderItem={renderMessage}
-          contentContainerStyle={styles.messagesList}
+          contentContainerStyle={
+            conversation.messages.length === 0
+              ? styles.messagesListEmpty
+              : styles.messagesList
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyConversation}>
+              <Text style={[styles.emptyConversationText, { color: palette.icon }]}>
+                Send a message to start the conversation 🏓
+              </Text>
+            </View>
+          }
           showsVerticalScrollIndicator={false}
           onContentSizeChange={() =>
             flatListRef.current?.scrollToEnd({ animated: false })
@@ -244,6 +255,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
     gap: 10,
+  },
+  messagesListEmpty: {
+    flexGrow: 1,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md,
+  },
+  emptyConversation: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.xxl,
+  },
+  emptyConversationText: {
+    fontSize: FontSize.md,
+    textAlign: 'center',
   },
   messageRow: {
     flexDirection: 'row',

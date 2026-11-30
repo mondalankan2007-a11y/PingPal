@@ -16,6 +16,7 @@ import { BorderRadius, FontSize, Spacing } from '@/constants/Theme';
 import { useConversations } from '@/context/ConversationsContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { getInitials } from '@/utils/getInitials';
 
 export default function ChatsScreen() {
   const router = useRouter();
@@ -57,17 +58,11 @@ export default function ChatsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open profile">
             <Text style={styles.profileButtonText}>
-              {profile.displayName
-                .trim()
-                .split(/\s+/)
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join('')
-                .toUpperCase() || '?'}
+              {getInitials(profile.displayName)}
             </Text>
           </Pressable>
           <Text style={[styles.title, { color: palette.text }]}>
-            PingPal — Simple Chat
+            PingPal
           </Text>
           <Pressable
             onPress={() => router.push('/contacts')}

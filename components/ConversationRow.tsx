@@ -5,18 +5,11 @@ import { Colors } from '@/constants/Colors';
 import { BorderRadius, FontSize, Spacing } from '@/constants/Theme';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Conversation } from '@/types';
+import { getInitials } from '@/utils/getInitials';
 
 interface ConversationRowProps {
   conversation: Conversation;
   onPress?: () => void;
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function formatTimestamp(iso: string): string {
