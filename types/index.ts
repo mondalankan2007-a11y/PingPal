@@ -37,3 +37,10 @@ export interface Conversation {
   messages: Message[];
   unreadCount: number;
 }
+
+// ─── User Profile ─────────────────────────────────────────────────────────────
+
+export interface UserProfile {
+  displayName: string;
+  statusMessage: string;
+}

@@ -14,11 +14,13 @@ import { ConversationRow } from '@/components/ConversationRow';
 import { Colors } from '@/constants/Colors';
 import { BorderRadius, FontSize, Spacing } from '@/constants/Theme';
 import { useConversations } from '@/context/ConversationsContext';
+import { useProfile } from '@/context/ProfileContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function ChatsScreen() {
   const router = useRouter();
   const { conversations } = useConversations();
+  const { profile } = useProfile();
   const [searchQuery, setSearchQuery] = useState('');
 
   const colorScheme = useColorScheme() ?? 'light';
@@ -48,6 +50,22 @@ export default function ChatsScreen() {
       edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: dividerColor }]}>
         <View style={styles.titleRow}>
+          <Pressable
+            onPress={() => router.push('/profile')}
+            style={[styles.profileButton, { backgroundColor: palette.tint }]}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel="Open profile">
+            <Text style={styles.profileButtonText}>
+              {profile.displayName
+                .trim()
+                .split(/\s+/)
+                .map((w) => w[0])
+                .slice(0, 2)
+                .join('')
+                .toUpperCase() || '?'}
+            </Text>
+          </Pressable>
           <Text style={[styles.title, { color: palette.text }]}>
             PingPal — Simple Chat
           </Text>
@@ -135,6 +153,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.sm,
+  },
+  profileButton: {
+    width: 34,
+    height: 34,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileButtonText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
   },
   title: {
     flex: 1,
