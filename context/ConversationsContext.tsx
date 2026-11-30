@@ -1,12 +1,13 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 
 import { CURRENT_USER_ID, SAMPLE_CONVERSATIONS } from '@/data/seed';
-import { Conversation, Message } from '@/types';
+import { Conversation, Message, Participant } from '@/types';
 
 interface ConversationsContextValue {
   conversations: Conversation[];
   getConversation: (id: string) => Conversation | undefined;
   sendMessage: (conversationId: string, text: string) => boolean;
+  startConversationWithContact: (contact: Participant) => string;
 }
 
 const ConversationsContext = createContext<ConversationsContextValue | null>(null);
@@ -44,9 +45,34 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
     return true;
   }, []);
 
+  const startConversationWithContact = useCallback(
+    (contact: Participant): string => {
+      const existing = conversations.find((c) => c.contact.id === contact.id);
+      if (existing) {
+        return existing.id;
+      }
+
+      const newConversation: Conversation = {
+        id: `conv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        contact,
+        messages: [],
+        unreadCount: 0,
+      };
+
+      setConversations((prev) => [newConversation, ...prev]);
+      return newConversation.id;
+    },
+    [conversations],
+  );
+
   return (
     <ConversationsContext.Provider
-      value={{ conversations, getConversation, sendMessage }}>
+      value={{
+        conversations,
+        getConversation,
+        sendMessage,
+        startConversationWithContact,
+      }}>
       {children}
     </ConversationsContext.Provider>
   );

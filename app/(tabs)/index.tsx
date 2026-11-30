@@ -47,9 +47,19 @@ export default function ChatsScreen() {
       style={[styles.safeArea, { backgroundColor: palette.background }]}
       edges={['top', 'left', 'right']}>
       <View style={[styles.header, { borderBottomColor: dividerColor }]}>
-        <Text style={[styles.title, { color: palette.text }]}>
-          PingPal — Simple Chat
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, { color: palette.text }]}>
+            PingPal — Simple Chat
+          </Text>
+          <Pressable
+            onPress={() => router.push('/contacts')}
+            style={[styles.newChatButton, { backgroundColor: palette.tint }]}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="New chat">
+            <Text style={styles.newChatText}>New chat</Text>
+          </Pressable>
+        </View>
 
         <View style={[styles.searchContainer, { backgroundColor: inputBg }]}>
           <TextInput
@@ -120,10 +130,27 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
   title: {
+    flex: 1,
     fontSize: FontSize.xl,
     fontWeight: '700',
     letterSpacing: -0.3,
+  },
+  newChatButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: BorderRadius.full,
+  },
+  newChatText: {
+    color: '#FFFFFF',
+    fontSize: FontSize.sm,
+    fontWeight: '700',
   },
   searchContainer: {
     flexDirection: 'row',
